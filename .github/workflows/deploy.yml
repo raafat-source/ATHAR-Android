@@ -3,7 +3,8 @@ name: Deploy ATHAR PWA
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -14,16 +15,17 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract project ZIP
+      - name: Extract ZIP
         run: |
           mkdir -p project
           unzip -o "ATHAR_Android_Build_Project (2).zip" -d project
           ROOT=$(find project -name package.json -not -path '*/node_modules/*' -print -quit | xargs dirname)
-          echo "ROOT=$ROOT" >> $GITHUB_ENV
+          echo "ROOT=$ROOT" >> "$GITHUB_ENV"
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -35,7 +37,7 @@ jobs:
           cd "$ROOT"
           npm install
 
-      - name: Build
+      - name: Build app
         run: |
           cd "$ROOT"
           npx vite build --base=/ATHAR-Android/
@@ -43,8 +45,7 @@ jobs:
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-        path: ${{ env.ROOT }}/dist
-
+          path: project/${{ env.ROOT }}/dist
 
   deploy:
     needs: build
